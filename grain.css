@@ -1,0 +1,31 @@
+/* Tekstur grain ala artwork Cosmos, menutupi seluruh halaman (warna, oval, dan teks),
+   kecuali artwork cover rilisan.
+   File teksturnya: img/texture.png (diambil dari detail halus artwork Cosmos).
+   - Kekuatan efek: ubah "opacity" (0 = tidak terlihat, 1 = sangat kuat) di dua tempat (.grain dan header)
+   - Ukuran butir:  ubah angka 256px (lebih besar = butir lebih kasar)
+   - Mematikan efek: hapus elemen <div class="grain"> di index.html dan baris ::before header di bawah */
+.grain{
+  position:fixed;
+  inset:0;
+  z-index:20;                 /* di atas oval (11), di bawah cover (30) dan header (40) */
+  pointer-events:none;        /* tidak menghalangi klik */
+  background:url("img/texture.png") 0 0 / 256px 256px repeat;
+  mix-blend-mode:hard-light;
+  opacity:.35;
+}
+
+/* Artwork cover: dinaikkan di atas lapisan grain supaya tidak bertekstur */
+.cover{z-index:30}
+
+/* Header tetap paling atas (di atas cover). Saat solid (setelah discroll) diberi tekstur sendiri
+   supaya tampilannya tetap seragam dengan bagian halaman lainnya. */
+header.site{z-index:40}
+body.scrolled header.site::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:url("img/texture.png") 0 0 / 256px 256px repeat;
+  mix-blend-mode:hard-light;
+  opacity:.55;
+}
