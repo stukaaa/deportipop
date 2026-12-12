@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deportivo</title>
+<meta name="description" content="Official website of Deportivo: music, live shows, shop, and contact.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- FONT: Josefin Sans (judul) + Jost (teks). Ganti di sini dan di style.css (--font-display, --font-body) -->
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Dua oval: tetap di layar; di kiri saat di paling atas, pindah ke pojok kanan bawah saat discroll -->
+<div class="ovals" aria-hidden="true">
+  <div class="pair"><span class="oval o1"></span><span class="oval o2"></span></div>
+</div>
+
+<header class="site">
+  <a class="brand" href="#home">DEPORTIVO</a>
+</header>
+
+<main>
+
+  <!-- HOME -->
+  <section class="hero" id="home" aria-label="Home">
+    <div class="hero-teal">
+      <h1 class="wordmark">DEPORTIVO</h1>
+      <p class="latest" id="latest"></p>
+    </div>
+  </section>
+
+  <!-- MUSIC -->
+  <section class="band cream" id="music" aria-labelledby="t-music">
+    <div class="wrap">
+      <h2 class="title" id="t-music">Music</h2>
+      <ul class="list" id="releases"></ul>
+    </div>
+  </section>
+
+  <!-- LIVE -->
+  <section class="band teal" id="live" aria-labelledby="t-live">
+    <div class="wrap wide">
+      <h2 class="title" id="t-live">Live</h2>
+      <ul class="live" id="livelist"></ul>
+    </div>
+  </section>
+
+  <!-- SHOP (isi menyusul) -->
+  <section class="band cream" id="shop" aria-labelledby="t-shop">
+    <div class="wrap">
+      <h2 class="title" id="t-shop">Shop</h2>
+      <p class="note">Coming soon.</p>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="band teal" id="contact" aria-labelledby="t-contact">
+    <div class="wrap">
+      <h2 class="title" id="t-contact">Contact</h2>
+      <p class="label">Booking, Press &amp; Publishing</p>
+      <p><a class="big-link" href="mailto:deportipop@gmail.com">deportipop@gmail.com</a></p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">&copy; 2026 Deportivo</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
