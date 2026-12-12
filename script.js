@@ -9,7 +9,7 @@ const BC = "https://deportipop.bandcamp.com/track/";
 const releases = [
   { title: "Cosmos EP", year: "2026", type: "EP", cover: "img/cosmos.jpg",
     tracks: [
-      { title: "Limits From Above", id: "3630793807", audio: "audio/limits-from-above.mp3", url: BC + "01-limits-from-above" },
+      { title: "Limits From Above", audio: "audio/limits-from-above.mp3", url: BC + "01-limits-from-above" },
       { title: "Happy Thoughts",    id: "", audio: "audio/happythoughts.mp3", url: BC + "02-happy-thoughts" },
       { title: "Perfect Cosmos",    id: "", audio: "audio/perfectcosmos.mp3", url: BC + "03-perfect-cosmos" },
       { title: "Bloom (hidden track)", id: "", audio: "audio/bloom.mp3",      url: "" },
