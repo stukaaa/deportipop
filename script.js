@@ -66,7 +66,7 @@ releases.forEach(r => {
     ? `<ol class="tracks">${r.tracks.map(t => {
         if (t.audio) {
           const bars = waveBars(t.title);
-          return `<li class="track"><span class="track-title">${esc(t.title)}</span>` +
+          return `<li class="track" data-url="${esc(t.url || "")}"><span class="track-title">${esc(t.title)}</span>` +
                  `<div class="controls"><button type="button" class="play" data-src="${esc(t.audio)}" aria-pressed="false" aria-label="Play ${esc(t.title)}"></button>` +
                  `<div class="wave"><div class="bars base" aria-hidden="true">${bars}</div><div class="bars fill" aria-hidden="true">${bars}</div>` +
                  `<input type="range" class="bar" min="0" max="100" step="0.1" value="0" aria-label="Seek ${esc(t.title)}"></div></div></li>`;
@@ -95,7 +95,11 @@ relList.addEventListener("click", e => {
   current = { btn, bar };
   audio.src = btn.dataset.src;
   btn.setAttribute("aria-pressed", "true");
-  audio.play().catch(() => btn.setAttribute("aria-pressed", "false"));
+  audio.play().catch(err => {
+    if (!current || current.btn !== btn) return; // sudah pindah ke lagu lain
+    if (err && err.name === "NotSupportedError") audioFailed(err.name); // file tidak ditemukan / format tidak didukung
+    else btn.setAttribute("aria-pressed", "false");
+  });
 });
 relList.addEventListener("input", e => {
   const bar = e.target.closest(".bar");
@@ -103,6 +107,19 @@ relList.addEventListener("input", e => {
   if (current && current.bar === bar && audio.duration) audio.currentTime = (bar.value / 100) * audio.duration;
   else setProgress(bar, 0);
 });
+// Jika file audio gagal dimuat (mis. 404 di hosting), jangan diam saja: tampilkan pesan / link pengganti.
+// Detail error juga tercatat di Console browser (F12 > Console) untuk diagnosis.
+function audioFailed(why) {
+  if (!current) return;
+  console.warn("Deportivo: audio gagal dimuat ->", audio.src, "| alasan:", why);
+  const row = current.btn.closest(".track");
+  const ctrl = row.querySelector(".controls");
+  ctrl.innerHTML = row.dataset.url
+    ? `<div class="links"><a href="${esc(row.dataset.url)}" ${EXT}>Listen on Bandcamp</a></div>`
+    : "<span>Audio unavailable</span>";
+  current = null;
+}
+audio.addEventListener("error", () => audioFailed(audio.error ? "MediaError " + audio.error.code : "unknown"));
 audio.addEventListener("play",  () => current && current.btn.setAttribute("aria-pressed", "true"));
 audio.addEventListener("pause", () => { if (current && audio.paused) current.btn.setAttribute("aria-pressed", "false"); });
 audio.addEventListener("timeupdate", () => { if (current && audio.duration) setProgress(current.bar, (audio.currentTime / audio.duration) * 100); });
