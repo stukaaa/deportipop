@@ -84,15 +84,62 @@ releases.forEach(r => {
 // Player sendiri: satu lagu aktif pada satu waktu
 const audio = new Audio();
 audio.preload = "none";
-let current = null; // { btn, bar }
+let current = null; // { btn, bar, cells }
+// ---- Waveform bergerak mengikuti musik (Web Audio API) ----
+// Tiap batang bereaksi pada rentang frekuensi tertentu (bass di kiri, treble di kanan), jadi batang
+// bergerak mengikuti beat. Hanya aktif di http(s), mis. GitHub Pages. Jika halaman dibuka langsung
+// dari folder (file://), browser membisukan audio bila dihubungkan ke analyser, jadi animasi dilewati
+// dan lagu tetap terdengar normal.
+const BEAT_MIN = 0.3;   // tinggi minimum batang saat musik pelan (0 - 1). Naikkan agar gerakan lebih halus.
+const BEAT_GAIN = 1.25; // kepekaan terhadap musik. Naikkan agar batang lebih "naik-turun".
+const canAnimate = /^https?:$/.test(location.protocol) && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+let audioCtx = null, analyser = null, freqData = null, beatRaf = 0;
+function setupAnalyser() {
+  if (!canAnimate || analyser) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+    const src = audioCtx.createMediaElementSource(audio);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 512;
+    analyser.smoothingTimeConstant = 0.75;
+    src.connect(analyser);
+    analyser.connect(audioCtx.destination);
+    freqData = new Uint8Array(analyser.frequencyBinCount);
+  } catch (err) { console.warn("Deportivo: animasi waveform tidak aktif", err); analyser = null; }
+}
+function beatFrame() {
+  beatRaf = 0;
+  if (!current || !analyser || audio.paused) return;
+  analyser.getByteFrequencyData(freqData);
+  const n = BAR_COUNT, cells = current.cells;
+  for (let i = 0; i < n; i++) {
+    const bin = 1 + Math.floor(Math.pow(i / (n - 1), 1.6) * 110);
+    const k = BEAT_MIN + (1 - BEAT_MIN) * Math.min(1, (freqData[bin] / 255) * BEAT_GAIN);
+    const tf = "scaleY(" + k.toFixed(3) + ")";
+    cells[i].style.transform = tf;      // lapisan redup
+    cells[i + n].style.transform = tf;  // lapisan terisi (bagian yang sudah diputar)
+  }
+  beatRaf = requestAnimationFrame(beatFrame);
+}
+function startBeat() { if (analyser && current && !beatRaf) beatRaf = requestAnimationFrame(beatFrame); }
+function stopBeat() {
+  if (beatRaf) { cancelAnimationFrame(beatRaf); beatRaf = 0; }
+  if (current && current.cells) current.cells.forEach(c => { c.style.transform = ""; }); // kembali ke bentuk waveform semula
+}
+
 const setProgress = (bar, pct) => { bar.value = pct; bar.closest(".wave").style.setProperty("--p", pct + "%"); };
 relList.addEventListener("click", e => {
   const btn = e.target.closest(".play");
   if (!btn) return;
   const bar = btn.closest(".track").querySelector(".bar");
+  setupAnalyser(); // harus dipanggil dari klik pengguna
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
   if (current && current.btn === btn) { audio.paused ? audio.play() : audio.pause(); return; }
-  if (current) { audio.pause(); current.btn.setAttribute("aria-pressed", "false"); setProgress(current.bar, 0); }
-  current = { btn, bar };
+  if (current) { audio.pause(); stopBeat(); current.btn.setAttribute("aria-pressed", "false"); setProgress(current.bar, 0); }
+  const cells = [...btn.closest(".track").querySelectorAll(".bars i")]; // 56 batang redup + 56 batang terisi
+  cells.forEach(c => { c.style.transformOrigin = "bottom"; c.style.transition = "transform .09s linear"; });
+  current = { btn, bar, cells };
   audio.src = btn.dataset.src;
   btn.setAttribute("aria-pressed", "true");
   audio.play().catch(err => {
@@ -111,6 +158,7 @@ relList.addEventListener("input", e => {
 // Detail error juga tercatat di Console browser (F12 > Console) untuk diagnosis.
 function audioFailed(why) {
   if (!current) return;
+  stopBeat();
   console.warn("Deportivo: audio gagal dimuat ->", audio.src, "| alasan:", why);
   const row = current.btn.closest(".track");
   const ctrl = row.querySelector(".controls");
@@ -120,10 +168,10 @@ function audioFailed(why) {
   current = null;
 }
 audio.addEventListener("error", () => audioFailed(audio.error ? "MediaError " + audio.error.code : "unknown"));
-audio.addEventListener("play",  () => current && current.btn.setAttribute("aria-pressed", "true"));
-audio.addEventListener("pause", () => { if (current && audio.paused) current.btn.setAttribute("aria-pressed", "false"); });
+audio.addEventListener("play",  () => { if (current) { current.btn.setAttribute("aria-pressed", "true"); startBeat(); } });
+audio.addEventListener("pause", () => { if (current && audio.paused) { current.btn.setAttribute("aria-pressed", "false"); stopBeat(); } });
 audio.addEventListener("timeupdate", () => { if (current && audio.duration) setProgress(current.bar, (audio.currentTime / audio.duration) * 100); });
-audio.addEventListener("ended", () => { if (current) { current.btn.setAttribute("aria-pressed", "false"); setProgress(current.bar, 0); } });
+audio.addEventListener("ended", () => { if (current) { stopBeat(); current.btn.setAttribute("aria-pressed", "false"); setProgress(current.bar, 0); } });
 
 // ---- Live ----
 const liveList = document.getElementById("livelist");
