@@ -39,7 +39,7 @@ Dokumen ini mencatat rencana pengembangan, status pengerjaan, dan log perubahan 
 - [x] Uji seluruh alur di local (halaman utama + login/CRUD admin)
 - [x] Commit dan `git push` ke repository GitHub `stukaaa/deportipop`
 - [ ] Sambungkan repository GitHub ke Netlify dan verifikasi website live online
-- [ ] Sesuaikan URL produksi final pada `robots.txt`, `sitemap.xml`, serta `<link rel="canonical">` dan tag Open Graph (`og:url`, `og:image`, `twitter:image`) di `index.html` setelah live di Netlify (jika URL berbeda dari `https://deportipop.netlify.app/`)
+- [ ] Sesuaikan URL produksi final pada `robots.txt`, `sitemap.xml`, serta `<link rel="canonical">` dan tag Open Graph (`og:url`, `og:image`, `twitter:image`) di `index.html` setelah live di domain final (jika URL berbeda dari `https://stukaaa.github.io/deportipop/`)
 
 ---
 
@@ -122,3 +122,4 @@ Dokumen ini mencatat rencana pengembangan, status pengerjaan, dan log perubahan 
   - Semua JS dipindahkan ke `assets/js/` (`script.js`, `admin.js`, `supabase-config.js`).
   - Semua gambar & favicon dipindahkan ke `assets/img/` (`cosmos.jpg`, `texture.png`, `favicon.ico`, `favicon-32x32.png`, `apple-touch-icon.png`).
   - Seluruh path di `index.html`, `admin/index.html`, `assets/css/grain.css`, `assets/js/script.js`, `assets/js/admin.js`, `assets/js/supabase-config.js`, dan `supabase/schema.sql` sudah disesuaikan (termasuk dukungan otomatis agar data lama `img/cosmos.jpg` di Supabase tetap terbaca sebagai `assets/img/cosmos.jpg`).
+  - Mengganti URL canonical, Open Graph, `robots.txt`, dan `sitemap.xml` menjadi `https://stukaaa.github.io/deportipop/`.

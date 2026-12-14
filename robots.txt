@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 
-Sitemap: https://deportipop.netlify.app/sitemap.xml
+Sitemap: https://stukaaa.github.io/deportipop/sitemap.xml
