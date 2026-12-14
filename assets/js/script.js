@@ -4,7 +4,7 @@
 
 const BC = "https://deportipop.bandcamp.com/track/";
 const FALLBACK_RELEASES = [
-  { title: "Cosmos EP", year: "2026", type: "EP", cover: "img/cosmos.jpg",
+  { title: "Cosmos EP", year: "2026", type: "EP", cover: "assets/img/cosmos.jpg",
     tracks: [
       { title: "Limits From Above", audio: "audio/limits-from-above.mp3", url: BC + "01-limits-from-above" },
       { title: "Happy Thoughts",    id: "", audio: "audio/happythoughts.mp3", url: BC + "02-happy-thoughts" },
@@ -37,7 +37,8 @@ const esc = s => String(s ?? "").replace(/[&<>'"]/g, c => ({ "&": "&amp;", "<": 
 const EXT = 'target="_blank" rel="noopener noreferrer"';
 const safeUrl = raw => {
   const val = String(raw || "").trim();
-  return /^(https?:\/\/|\/(?!\/)|img\/|audio\/)/i.test(val) ? val : "";
+  if (!/^(https?:\/\/|\/(?!\/)|assets\/img\/|img\/|audio\/)/i.test(val)) return "";
+  return val.replace(/^img\//i, "assets/img/");
 };
 function formatShowDate(rawDate) {
   const val = String(rawDate || "").trim();

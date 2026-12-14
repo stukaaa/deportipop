@@ -282,7 +282,7 @@ values
     'Cosmos EP',
     '2026',
     'EP',
-    'img/cosmos.jpg',
+    'assets/img/cosmos.jpg',
     '[{"label":"YouTube Music","url":"https://bit.ly/DeportivoCosmosEP"},{"label":"Bandcamp","url":"https://deportipop.bandcamp.com/music"}]'::jsonb,
     1
   ),

@@ -74,7 +74,7 @@
   function safeUrl(raw) {
     const val = String(raw || "").trim();
     if (!val) return "";
-    if (/^(https?:\/\/|\/(?!\/)|img\/|audio\/)/i.test(val)) return val;
+    if (/^(https?:\/\/|\/(?!\/)|assets\/img\/|img\/|audio\/)/i.test(val)) return val;
     return "";
   }
 
@@ -82,7 +82,7 @@
     const val = safeUrl(raw);
     if (!val) return "";
     if (/^(https?:\/\/|\/)/i.test(val)) return val;
-    return "../" + val;
+    return "../" + val.replace(/^img\//i, "assets/img/");
   }
 
   function formatShowDate(isoDate) {
@@ -323,7 +323,7 @@
     e.preventDefault();
     setFormError(loginError, "");
     if (!state.supabase) {
-      setFormError(loginError, "Supabase configuration is not ready. Check js/supabase-config.js.");
+      setFormError(loginError, "Supabase configuration is not ready. Check assets/js/supabase-config.js.");
       return;
     }
 
@@ -1214,7 +1214,7 @@
 
     if (!window.isSupabaseConfigured || !window.isSupabaseConfigured()) {
       setView("login");
-      setFormError(loginError, "Supabase configuration is not set in js/supabase-config.js.");
+      setFormError(loginError, "Supabase configuration is not set in assets/js/supabase-config.js.");
       return;
     }
 

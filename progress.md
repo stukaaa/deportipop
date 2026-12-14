@@ -5,8 +5,9 @@ Dokumen ini mencatat rencana pengembangan, status pengerjaan, dan log perubahan 
 ---
 
 ## Ringkasan Arsitektur
-- **Frontend Pengunjung:** HTML, CSS, JavaScript (`index.html`, `style.css`, `grain.css`, `script.js`)
-- **Halaman Admin:** Subfolder `admin/` (khusus band untuk tambah/edit/hapus konten)
+- **Frontend Pengunjung:** `index.html` + `assets/css/` (`style.css`, `grain.css`) + `assets/js/` (`script.js`, `supabase-config.js`)
+- **Halaman Admin:** `admin/index.html` + `assets/css/admin.css` + `assets/js/admin.js`
+- **Aset Visual & Audio:** `assets/img/` (gambar & favicon) dan `audio/`
 - **Database, Auth & Storage:** Supabase (PostgreSQL + RLS + Storage bucket `media`)
 - **Hosting / Deployment:** Netlify (terhubung otomatis ke repository GitHub)
 
@@ -36,7 +37,7 @@ Dokumen ini mencatat rencana pengembangan, status pengerjaan, dan log perubahan 
 
 ### Fase 4 — Push ke GitHub & Deploy ke Netlify
 - [x] Uji seluruh alur di local (halaman utama + login/CRUD admin)
-- [ ] Commit dan `git push` ke repository GitHub `stukaaa/deportipop`
+- [x] Commit dan `git push` ke repository GitHub `stukaaa/deportipop`
 - [ ] Sambungkan repository GitHub ke Netlify dan verifikasi website live online
 - [ ] Sesuaikan URL produksi final pada `robots.txt`, `sitemap.xml`, serta `<link rel="canonical">` dan tag Open Graph (`og:url`, `og:image`, `twitter:image`) di `index.html` setelah live di Netlify (jika URL berbeda dari `https://deportipop.netlify.app/`)
 
@@ -114,3 +115,10 @@ Dokumen ini mencatat rencana pengembangan, status pengerjaan, dan log perubahan 
   - Keamanan Auth Supabase terverifikasi: `disable_signup=True`, `anonymous_users=False`, `email=True`.
   - Data tabel bersih (data tes `Demo 2` sudah terhapus): `releases` 2 baris (`#1 Cosmos EP` 5 tracks, `#2 Limits From Above (Demo)` 0 tracks), `shows` 1 baris (`2026-12-19 | Jakarta | Jakarta Popfest - Christmas Party 2026`), `shop_items` 0 baris.
   - Seluruh file JS (`script.js`, `admin/admin.js`, `js/supabase-config.js`) lulus `node --check` dan seluruh endpoint lokal (`/`, `/admin/`, `/robots.txt`, `/sitemap.xml`, `/favicon.ico`) mengembalikan `HTTP 200`.
+
+### 2026-12-14 — Reorganisasi Struktur Folder ke `assets/`
+- **Perubahan:**
+  - Semua CSS dipindahkan ke `assets/css/` (`style.css`, `grain.css`, `admin.css`).
+  - Semua JS dipindahkan ke `assets/js/` (`script.js`, `admin.js`, `supabase-config.js`).
+  - Semua gambar & favicon dipindahkan ke `assets/img/` (`cosmos.jpg`, `texture.png`, `favicon.ico`, `favicon-32x32.png`, `apple-touch-icon.png`).
+  - Seluruh path di `index.html`, `admin/index.html`, `assets/css/grain.css`, `assets/js/script.js`, `assets/js/admin.js`, `assets/js/supabase-config.js`, dan `supabase/schema.sql` sudah disesuaikan (termasuk dukungan otomatis agar data lama `img/cosmos.jpg` di Supabase tetap terbaca sebagai `assets/img/cosmos.jpg`).

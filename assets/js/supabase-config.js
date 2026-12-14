@@ -53,7 +53,7 @@ window.getSupabaseClient = function getSupabaseClient() {
 
   if (!window.isSupabaseConfigured()) {
     throw new Error(
-      "Konfigurasi Supabase belum diisi. Lengkapi SUPABASE_URL dan SUPABASE_KEY di js/supabase-config.js."
+      "Konfigurasi Supabase belum diisi. Lengkapi SUPABASE_URL dan SUPABASE_KEY di assets/js/supabase-config.js."
     );
   }
 
