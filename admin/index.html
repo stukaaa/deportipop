@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin — Deportivo</title>
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+  <script
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
+    integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
+    crossorigin="anonymous"
+  ></script>
+  <script src="../js/supabase-config.js"></script>
+  <script src="admin.js" defer></script>
+</head>
+<body>
+
+  <!-- LOADING VIEW -->
+  <section id="loading-view" class="center-screen" aria-live="polite">
+    <div class="loading-box">
+      <div class="mark-ovals" aria-hidden="true"><span></span><span></span></div>
+      <p class="loading-text">Checking admin session...</p>
+    </div>
+  </section>
+
+  <!-- LOGIN VIEW -->
+  <main id="login-view" class="center-screen" hidden>
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="mark-ovals" aria-hidden="true"><span></span><span></span></div>
+        <h1 class="brand-word">DEPORTIVO</h1>
+        <p class="brand-sub">Admin Studio</p>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <div class="field">
+          <label for="login-email">Admin Email</label>
+          <input
+            type="email"
+            id="login-email"
+            name="email"
+            autocomplete="username"
+            spellcheck="false"
+            enterkeyhint="next"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="login-password">Password</label>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="login-password"
+              name="password"
+              autocomplete="current-password"
+              enterkeyhint="done"
+              required
+            >
+            <button
+              type="button"
+              id="toggle-password"
+              class="btn-ghost btn-compact"
+              aria-pressed="false"
+              aria-label="Show password"
+            >Show</button>
+          </div>
+        </div>
+
+        <p id="login-error" class="form-error" role="alert" hidden></p>
+
+        <button type="submit" id="login-submit" class="btn-primary btn-full">Sign In</button>
+      </form>
+
+      <div class="auth-foot">
+        <a href="../index.html" class="text-link">&larr; Back to Deportivo website</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="dashboard-view" class="app-shell" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-brand">
+          <span class="brand-word">DEPORTIVO</span>
+          <span class="badge-admin">ADMIN</span>
+        </div>
+        <div class="topbar-actions">
+          <span id="admin-email" class="admin-email"></span>
+          <a href="../index.html" target="_blank" rel="noopener noreferrer" class="btn-outline btn-compact">View Website</a>
+          <button type="button" id="logout-btn" class="btn-ghost btn-compact">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden>
+        <span id="status-banner-text"></span>
+        <button type="button" id="status-banner-close" class="btn-icon" aria-label="Dismiss notification">&times;</button>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Manage website content">
+        <button type="button" role="tab" id="tab-music" aria-selected="true" aria-controls="panel-music" data-tab="music">
+          <span>Music</span>
+          <span class="tab-count" id="count-music">0</span>
+        </button>
+        <button type="button" role="tab" id="tab-live" aria-selected="false" aria-controls="panel-live" data-tab="live" tabindex="-1">
+          <span>Live</span>
+          <span class="tab-count" id="count-live">0</span>
+        </button>
+        <button type="button" role="tab" id="tab-shop" aria-selected="false" aria-controls="panel-shop" data-tab="shop" tabindex="-1">
+          <span>Shop</span>
+          <span class="tab-count" id="count-shop">0</span>
+        </button>
+      </nav>
+
+      <!-- PANEL MUSIC -->
+      <section id="panel-music" role="tabpanel" aria-labelledby="tab-music" class="panel">
+        <div class="panel-head">
+          <h2>Music Releases</h2>
+          <button type="button" id="add-release-btn" class="btn-primary">+ Add Release</button>
+        </div>
+        <div id="releases-list" class="stack-list"></div>
+      </section>
+
+      <!-- PANEL LIVE -->
+      <section id="panel-live" role="tabpanel" aria-labelledby="tab-live" class="panel" hidden>
+        <div class="panel-head">
+          <h2>Live Shows</h2>
+          <button type="button" id="add-show-btn" class="btn-primary">+ Add Show</button>
+        </div>
+        <div id="shows-list" class="stack-list"></div>
+      </section>
+
+      <!-- PANEL SHOP -->
+      <section id="panel-shop" role="tabpanel" aria-labelledby="tab-shop" class="panel" hidden>
+        <div class="panel-head">
+          <h2>Shop &mdash; Merch &amp; Physical</h2>
+          <button type="button" id="add-shop-btn" class="btn-primary">+ Add Item</button>
+        </div>
+        <div id="shop-list" class="shop-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: RELEASE -->
+  <dialog id="release-dialog" aria-labelledby="release-dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <h1 id="release-dialog-title">Add Release</h1>
+        <form method="dialog">
+          <button type="submit" class="btn-icon" aria-label="Close dialog">&times;</button>
+        </form>
+      </div>
+
+      <form id="release-form" class="dialog-form">
+        <input type="hidden" id="release-id">
+
+        <div class="field-row">
+          <div class="field">
+            <label for="release-title">Release Title *</label>
+            <input type="text" id="release-title" required placeholder="e.g. Cosmos EP" autofocus>
+          </div>
+          <div class="field">
+            <label for="release-type">Type</label>
+            <select id="release-type">
+              <option value="EP">EP</option>
+              <option value="Album">Album</option>
+              <option value="Single">Single</option>
+              <option value="Demo">Demo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="release-year">Year</label>
+            <input type="text" id="release-year" inputmode="numeric" placeholder="2026">
+          </div>
+          <div class="field">
+            <label for="release-sort">Display Order</label>
+            <input type="number" id="release-sort" value="1" min="1" step="1">
+            <span class="hint">Set 1 to feature first &amp; in Hero — other releases shift automatically.</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="release-cover-file">Cover Artwork</label>
+          <div class="upload-box">
+            <div id="release-cover-preview" class="thumb-preview" aria-hidden="true"></div>
+            <div class="upload-controls">
+              <div class="upload-actions">
+                <input type="file" id="release-cover-file" accept="image/jpeg,image/png,image/webp,image/gif" class="file-input">
+                <button type="button" id="release-cover-clear" class="btn-ghost btn-compact">Clear Cover</button>
+              </div>
+              <span id="release-cover-status" class="hint">Upload an image (max 5 MB) or enter a path/URL below. Leave empty for the default oval motif.</span>
+              <input type="text" id="release-cover-url" placeholder="img/cosmos.jpg or https://...">
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label>Streaming / Release Links</label>
+            <button type="button" id="add-release-link-btn" class="btn-outline btn-compact">+ Add Link</button>
+          </div>
+          <div id="release-links-list" class="links-editor"></div>
+          <span class="hint">Example labels: Spotify, Bandcamp, YouTube Music, Apple Music.</span>
+        </div>
+
+        <p id="release-form-error" class="form-error" role="alert" hidden></p>
+
+        <div class="dialog-foot">
+          <button type="button" class="btn-ghost" data-close-dialog="release-dialog">Cancel</button>
+          <button type="submit" id="release-submit-btn" class="btn-primary">Save Release</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- MODAL: TRACK -->
+  <dialog id="track-dialog" aria-labelledby="track-dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <div>
+          <h1 id="track-dialog-title">Add Track</h1>
+          <p id="track-parent-name" class="dialog-sub"></p>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="btn-icon" aria-label="Close dialog">&times;</button>
+        </form>
+      </div>
+
+      <form id="track-form" class="dialog-form">
+        <input type="hidden" id="track-id">
+        <input type="hidden" id="track-release-id">
+
+        <div class="field-row">
+          <div class="field">
+            <label for="track-title">Track Title *</label>
+            <input type="text" id="track-title" required placeholder="e.g. Limits From Above" autofocus>
+          </div>
+          <div class="field field-sm">
+            <label for="track-order">Track No.</label>
+            <input type="number" id="track-order" value="1" min="1" step="1" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="track-audio-file">MP3 Audio File (for website player)</label>
+          <div class="upload-controls">
+            <div class="upload-actions">
+              <input type="file" id="track-audio-file" accept=".mp3,audio/mpeg" class="file-input">
+              <button type="button" id="track-audio-clear" class="btn-ghost btn-compact">Clear</button>
+            </div>
+            <span id="track-audio-status" class="hint">Upload an MP3 (max 15 MB) to Supabase Storage or enter a path/URL below.</span>
+            <input type="text" id="track-audio-url" placeholder="audio/track.mp3 or https://...">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="track-external-url">External / Bandcamp URL (Optional)</label>
+            <input type="url" id="track-external-url" placeholder="https://deportipop.bandcamp.com/track/...">
+          </div>
+          <div class="field">
+            <label for="track-bandcamp-id">Bandcamp Track ID (Optional)</label>
+            <input type="text" id="track-bandcamp-id" inputmode="numeric" placeholder="Used if no MP3 is set">
+          </div>
+        </div>
+
+        <p id="track-form-error" class="form-error" role="alert" hidden></p>
+
+        <div class="dialog-foot">
+          <button type="button" class="btn-ghost" data-close-dialog="track-dialog">Cancel</button>
+          <button type="submit" id="track-submit-btn" class="btn-primary">Save Track</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- MODAL: SHOW -->
+  <dialog id="show-dialog" aria-labelledby="show-dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <h1 id="show-dialog-title">Add Show</h1>
+        <form method="dialog">
+          <button type="submit" class="btn-icon" aria-label="Close dialog">&times;</button>
+        </form>
+      </div>
+
+      <form id="show-form" class="dialog-form">
+        <input type="hidden" id="show-id">
+
+        <div class="field-row">
+          <div class="field">
+            <label for="show-date">Date *</label>
+            <input type="date" id="show-date" required autofocus>
+          </div>
+          <div class="field">
+            <label for="show-city">City *</label>
+            <input type="text" id="show-city" required placeholder="e.g. Jakarta">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="show-event">Event Name *</label>
+          <input type="text" id="show-event" required placeholder="e.g. Jakarta Popfest 2026">
+        </div>
+
+        <div class="field">
+          <label for="show-venue">Venue</label>
+          <input type="text" id="show-venue" placeholder="e.g. Kios Ojo Keos">
+        </div>
+
+        <div class="field">
+          <label for="show-ticket-url">Tickets / Info Link (Optional)</label>
+          <input type="url" id="show-ticket-url" placeholder="https://...">
+        </div>
+
+        <p id="show-form-error" class="form-error" role="alert" hidden></p>
+
+        <div class="dialog-foot">
+          <button type="button" class="btn-ghost" data-close-dialog="show-dialog">Cancel</button>
+          <button type="submit" id="show-submit-btn" class="btn-primary">Save Show</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- MODAL: SHOP ITEM -->
+  <dialog id="shop-dialog" aria-labelledby="shop-dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <h1 id="shop-dialog-title">Add Shop Item</h1>
+        <form method="dialog">
+          <button type="submit" class="btn-icon" aria-label="Close dialog">&times;</button>
+        </form>
+      </div>
+
+      <form id="shop-form" class="dialog-form">
+        <input type="hidden" id="shop-id">
+
+        <div class="field-row">
+          <div class="field">
+            <label for="shop-name">Item Name *</label>
+            <input type="text" id="shop-name" required placeholder="e.g. Cosmos EP Cassette" autofocus>
+          </div>
+          <div class="field">
+            <label for="shop-category">Category</label>
+            <select id="shop-category">
+              <option value="Merch">Merch</option>
+              <option value="Physical Release">Physical Release</option>
+              <option value="Bundle">Bundle</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="shop-price">Price</label>
+            <input type="text" id="shop-price" placeholder="e.g. Rp 120.000">
+          </div>
+          <div class="field field-sm">
+            <label for="shop-sort">Order</label>
+            <input type="number" id="shop-sort" value="1" min="0" step="1">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="shop-description">Short Description</label>
+          <textarea id="shop-description" rows="2" placeholder="Size, material, limited edition details, etc."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="shop-image-file">Product Photo</label>
+          <div class="upload-box">
+            <div id="shop-image-preview" class="thumb-preview" aria-hidden="true"></div>
+            <div class="upload-controls">
+              <div class="upload-actions">
+                <input type="file" id="shop-image-file" accept="image/jpeg,image/png,image/webp,image/gif" class="file-input">
+                <button type="button" id="shop-image-clear" class="btn-ghost btn-compact">Clear Photo</button>
+              </div>
+              <span id="shop-image-status" class="hint">Upload a photo (max 5 MB) or enter an image URL below.</span>
+              <input type="text" id="shop-image-url" placeholder="https://...">
+            </div>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="shop-buy-label">Button Label</label>
+            <input type="text" id="shop-buy-label" value="Order" placeholder="Order / Buy via WhatsApp">
+          </div>
+          <div class="field">
+            <label for="shop-buy-url">Purchase Link</label>
+            <input type="url" id="shop-buy-url" placeholder="https://wa.me/62... or https://...">
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="shop-available" checked>
+          <span>In stock (display as Available)</span>
+        </label>
+
+        <p id="shop-form-error" class="form-error" role="alert" hidden></p>
+
+        <div class="dialog-foot">
+          <button type="button" class="btn-ghost" data-close-dialog="shop-dialog">Cancel</button>
+          <button type="submit" id="shop-submit-btn" class="btn-primary">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- MODAL: DELETE CONFIRMATION -->
+  <dialog id="confirm-dialog" class="dialog-confirm" aria-labelledby="confirm-title">
+    <div class="dialog-shell">
+      <h1 id="confirm-title">Delete this item?</h1>
+      <p id="confirm-message" class="confirm-text"></p>
+      <form method="dialog" class="dialog-foot">
+        <button type="submit" value="cancel" class="btn-ghost" autofocus>Cancel</button>
+        <button type="submit" value="confirm" class="btn-danger">Delete</button>
+      </form>
+    </div>
+  </dialog>
+
+</body>
+</html>

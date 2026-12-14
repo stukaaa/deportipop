@@ -4,7 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deportivo</title>
-<meta name="description" content="Official website of Deportivo: music, live shows, shop, and contact.">
+<meta name="description" content="D E P O R T I V O">
+<!-- Sesuaikan URL canonical jika domain final berbeda dari deportipop.netlify.app -->
+<link rel="canonical" href="https://deportipop.netlify.app/">
+<!-- Open Graph & Twitter Card (sesuaikan URL jika domain final berbeda dari deportipop.netlify.app) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Deportivo">
+<meta property="og:title" content="Deportivo">
+<meta property="og:description" content="D E P O R T I V O">
+<meta property="og:url" content="https://deportipop.netlify.app/">
+<meta property="og:image" content="https://deportipop.netlify.app/img/cosmos.jpg">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="800">
+<meta property="og:image:alt" content="Deportivo — Cosmos artwork">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Deportivo">
+<meta name="twitter:description" content="D E P O R T I V O">
+<meta name="twitter:image" content="https://deportipop.netlify.app/img/cosmos.jpg">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- FONT: Josefin Sans (judul) + Jost (teks). Ganti di sini dan di style.css (--font-display, --font-body) -->
@@ -52,11 +71,11 @@
     </div>
   </section>
 
-  <!-- SHOP (isi menyusul) -->
+  <!-- SHOP -->
   <section class="band cream" id="shop" aria-labelledby="t-shop">
-    <div class="wrap">
+    <div class="wrap wide">
       <h2 class="title" id="t-shop">Shop</h2>
-      <p class="note">Coming soon.</p>
+      <ul class="shop-list" id="shoplist"></ul>
     </div>
   </section>
 
@@ -73,6 +92,12 @@
 
 <footer class="foot">&copy; 2026 Deportivo</footer>
 
+<script
+  src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
+  integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
+  crossorigin="anonymous"
+></script>
+<script src="js/supabase-config.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

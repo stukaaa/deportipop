@@ -1,12 +1,9 @@
 /* ==========================================================
-   DATA — edit bagian ini untuk mengubah isi Music & Live
+   DATA CADANGAN (FALLBACK) — dipakai jika Supabase belum diisi / sedang offline
    ========================================================== */
 
-// cover: path gambar (mis. "img/cosmos.jpg"); kosongkan "" untuk pakai cover oval bawaan
-// tracks: "audio" = path file MP3 (player sendiri dengan waveform).
-//   Jika "audio" kosong tetapi "id" (ID lagu Bandcamp) terisi -> embed Bandcamp; jika keduanya kosong -> link "Listen".
 const BC = "https://deportipop.bandcamp.com/track/";
-const releases = [
+const FALLBACK_RELEASES = [
   { title: "Cosmos EP", year: "2026", type: "EP", cover: "img/cosmos.jpg",
     tracks: [
       { title: "Limits From Above", audio: "audio/limits-from-above.mp3", url: BC + "01-limits-from-above" },
@@ -22,8 +19,7 @@ const releases = [
     links: [{ label: "Bandcamp", url: BC + "limits-from-above-demo" }] },
 ];
 
-// Live: kosongkan array ini ([]) jika belum ada jadwal; bagian Live otomatis menampilkan pesan kosong.
-const shows = [
+const FALLBACK_SHOWS = [
   { date: "19 December 2026", city: "Jakarta", event: "Jakarta Popfest - Christmas Party 2026", venue: "Kios Ojo Keos",
     ticket: "https://www.instagram.com/p/Dgtw9biJLiJ/" },
 ];
@@ -37,8 +33,23 @@ const el = (tag, attrs = {}, html = "") => {
   n.innerHTML = html;
   return n;
 };
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = s => String(s ?? "").replace(/[&<>'"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
 const EXT = 'target="_blank" rel="noopener noreferrer"';
+const safeUrl = raw => {
+  const val = String(raw || "").trim();
+  return /^(https?:\/\/|\/(?!\/)|img\/|audio\/)/i.test(val) ? val : "";
+};
+function formatShowDate(rawDate) {
+  const val = String(rawDate || "").trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(val);
+  if (!match) return val;
+  const months = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+  const monthName = months[Number(match[2]) - 1] || "";
+  return `${Number(match[3])} ${monthName} ${match[1]}`.trim();
+}
 
 // Dinamika bar (waveform): tinggi batang acak-tapi-tetap (seed dari judul lagu). Ubah BAR_COUNT untuk jumlah batang.
 const BAR_COUNT = 56;
@@ -57,34 +68,61 @@ function waveBars(seed) {
 
 // ---- Music ----
 const relList = document.getElementById("releases");
+const latest = document.getElementById("latest");
 const BC_BG = "F4E6DA", BC_LINK = "2C6E8A"; // warna embed Bandcamp (hanya dipakai jika lagu belum punya "audio")
-releases.forEach(r => {
-  const cover = el("div", { class: "cover" }, r.cover ? `<img src="${esc(r.cover)}" alt="Cover art for ${esc(r.title)}">` : "");
-  const links = r.links.map(l => `<a href="${esc(l.url)}" ${EXT}>${esc(l.label)}</a>`).join("");
-  const meta = r.year ? `${r.type}, ${r.year}` : r.type;
-  const tracks = r.tracks && r.tracks.length
-    ? `<ol class="tracks">${r.tracks.map(t => {
-        if (t.audio) {
-          const bars = waveBars(t.title);
-          return `<li class="track" data-url="${esc(t.url || "")}"><span class="track-title">${esc(t.title)}</span>` +
-                 `<div class="controls"><button type="button" class="play" data-src="${esc(t.audio)}" aria-pressed="false" aria-label="Play ${esc(t.title)}"></button>` +
-                 `<div class="wave"><div class="bars base" aria-hidden="true">${bars}</div><div class="bars fill" aria-hidden="true">${bars}</div>` +
-                 `<input type="range" class="bar" min="0" max="100" step="0.1" value="0" aria-label="Seek ${esc(t.title)}"></div></div></li>`;
-        }
-        const player = t.id
-          ? `<iframe loading="lazy" title="Play ${esc(t.title)} on Bandcamp" src="https://bandcamp.com/EmbeddedPlayer/track=${encodeURIComponent(t.id)}/size=small/bgcol=${BC_BG}/linkcol=${BC_LINK}/transparent=true/" style="border:0;width:100%;height:42px" seamless></iframe>`
-          : (t.url ? `<div class="links"><a href="${esc(t.url)}" ${EXT}>Listen</a></div>` : "<span></span>");
-        return `<li class="track"><span class="track-title">${esc(t.title)}</span>${player}</li>`;
-      }).join("")}</ol>` : "";
-  const head = el("div", { class: "release-head" }, `<h3>${esc(r.title)}</h3><p>${esc(meta)}</p>`);
-  const info = el("div", { class: "item" }, `${tracks}<div class="links">${links}</div>`);
-  const li = el("li", { class: "release" }); li.append(cover, head, info); relList.append(li);
-});
 
 // Player sendiri: satu lagu aktif pada satu waktu
 const audio = new Audio();
+if (/^https?:$/.test(location.protocol)) audio.crossOrigin = "anonymous";
 audio.preload = "none";
 let current = null; // { btn, bar, cells }
+
+function renderReleases(list) {
+  if (current) { audio.pause(); stopBeat(); current = null; }
+  relList.innerHTML = "";
+  latest.innerHTML = "";
+
+  if (!list.length) {
+    relList.append(el("li", { class: "empty" }, "No releases yet."));
+    return;
+  }
+
+  list.forEach(r => {
+    const coverSrc = safeUrl(r.cover_url ?? r.cover);
+    const cover = el("div", { class: "cover" }, coverSrc ? `<img src="${esc(coverSrc)}" alt="Cover art for ${esc(r.title)}">` : "");
+    const rawLinks = Array.isArray(r.links) ? r.links : [];
+    const links = rawLinks
+      .map(l => {
+        const href = safeUrl(l.url);
+        return href ? `<a href="${esc(href)}" ${EXT}>${esc(l.label || href)}</a>` : "";
+      })
+      .join("");
+    const meta = r.year ? `${r.type || "Release"}, ${r.year}` : (r.type || "Release");
+    const rawTracks = Array.isArray(r.tracks) ? r.tracks : [];
+    const tracks = rawTracks.length
+      ? `<ol class="tracks">${rawTracks.map(t => {
+          const audioSrc = safeUrl(t.audio_url ?? t.audio);
+          const extUrl = safeUrl(t.external_url ?? t.url);
+          const bcId = String(t.bandcamp_id ?? t.id ?? "").trim();
+          if (audioSrc) {
+            const bars = waveBars(t.title || "");
+            return `<li class="track" data-url="${esc(extUrl)}"><span class="track-title">${esc(t.title)}</span>` +
+                   `<div class="controls"><button type="button" class="play" data-src="${esc(audioSrc)}" aria-pressed="false" aria-label="Play ${esc(t.title)}"></button>` +
+                   `<div class="wave"><div class="bars base" aria-hidden="true">${bars}</div><div class="bars fill" aria-hidden="true">${bars}</div>` +
+                   `<input type="range" class="bar" min="0" max="100" step="0.1" value="0" aria-label="Seek ${esc(t.title)}"></div></div></li>`;
+          }
+          const player = bcId
+            ? `<iframe loading="lazy" title="Play ${esc(t.title)} on Bandcamp" src="https://bandcamp.com/EmbeddedPlayer/track=${encodeURIComponent(bcId)}/size=small/bgcol=${BC_BG}/linkcol=${BC_LINK}/transparent=true/" style="border:0;width:100%;height:42px" seamless></iframe>`
+            : (extUrl ? `<div class="links"><a href="${esc(extUrl)}" ${EXT}>Listen</a></div>` : "<span></span>");
+          return `<li class="track"><span class="track-title">${esc(t.title)}</span>${player}</li>`;
+        }).join("")}</ol>` : "";
+    const head = el("div", { class: "release-head" }, `<h3>${esc(r.title)}</h3><p>${esc(meta)}</p>`);
+    const info = el("div", { class: "item" }, `${tracks}<div class="links">${links}</div>`);
+    const li = el("li", { class: "release" }); li.append(cover, head, info); relList.append(li);
+  });
+
+  if (list[0]) latest.innerHTML = `${esc(list[0].title)}: <a href="#music">Listen</a>`;
+}
 // ---- Waveform bergerak mengikuti musik (Web Audio API) ----
 // Tiap batang bereaksi pada rentang frekuensi tertentu (bass di kiri, treble di kanan), jadi batang
 // bergerak mengikuti beat. Hanya aktif di http(s), mis. GitHub Pages. Jika halaman dibuka langsung
@@ -175,20 +213,112 @@ audio.addEventListener("ended", () => { if (current) { stopBeat(); current.btn.s
 
 // ---- Live ----
 const liveList = document.getElementById("livelist");
-if (!shows.length) {
-  liveList.append(el("li", { class: "empty" }, "No shows announced yet. Follow us on Instagram for updates."));
-} else {
-  shows.forEach(s => {
-    const tix = s.ticket ? `<a class="btn" href="${esc(s.ticket)}" ${EXT}>Tickets</a>` : "";
+function renderShows(list) {
+  liveList.innerHTML = "";
+  if (!list.length) {
+    liveList.append(el("li", { class: "empty" }, "No shows announced yet. Follow us on Instagram for updates."));
+    return;
+  }
+  list.forEach(s => {
+    const tixHref = safeUrl(s.ticket_url ?? s.ticket);
+    const tix = tixHref ? `<a class="btn" href="${esc(tixHref)}" ${EXT}>Tickets</a>` : "";
+    const dateLabel = formatShowDate(s.show_date ?? s.date);
     liveList.append(el("li", {},
-      `<span class="d">${esc(s.date)}</span><span class="c">${esc(s.city)}</span>` +
+      `<span class="d">${esc(dateLabel)}</span><span class="c">${esc(s.city)}</span>` +
       `<span class="v">${esc(s.event)}<small>${esc(s.venue)}</small></span>${tix}`));
   });
 }
 
-// ---- Home: rilisan terbaru ----
-const latest = document.getElementById("latest");
-if (releases[0]) latest.innerHTML = `${esc(releases[0].title)}: <a href="#music">Listen</a>`;
+// ---- Shop ----
+const shopList = document.getElementById("shoplist");
+function renderShop(list) {
+  if (!shopList) return;
+  shopList.innerHTML = "";
+  if (!list.length) {
+    shopList.append(el("li", { class: "empty" }, "Coming soon."));
+    return;
+  }
+  list.forEach(item => {
+    const imgSrc = safeUrl(item.image_url);
+    const cover = `<div class="shop-cover">${imgSrc ? `<img src="${esc(imgSrc)}" alt="${esc(item.name)}" loading="lazy">` : ""}</div>`;
+    const meta = item.category ? `<p class="shop-meta">${esc(item.category)}</p>` : "";
+    const price = item.price ? `<p class="shop-price">${esc(item.price)}</p>` : "";
+    const desc = item.description ? `<p class="shop-desc">${esc(item.description)}</p>` : `<p class="shop-desc"></p>`;
+    const buyHref = safeUrl(item.buy_url);
+    let action = "";
+    if (item.is_available === false) {
+      action = `<div class="shop-actions"><span class="shop-status">Sold Out</span></div>`;
+    } else if (buyHref) {
+      action = `<div class="shop-actions"><a class="btn" href="${esc(buyHref)}" ${EXT}>${esc(item.buy_label || "Order")}</a></div>`;
+    }
+    shopList.append(el("li", { class: "shop-item" }, `${cover}${meta}<h3>${esc(item.name)}</h3>${price}${desc}${action}`));
+  });
+}
+
+// ---- Muat data dari Supabase (dengan fallback jika offline / belum dikonfigurasi) ----
+async function loadSiteData() {
+  if (!window.isSupabaseConfigured || !window.isSupabaseConfigured() || typeof window.getSupabaseClient !== "function") {
+    renderReleases(FALLBACK_RELEASES);
+    renderShows(FALLBACK_SHOWS);
+    renderShop([]);
+    return;
+  }
+
+  relList.innerHTML = '<li class="loading-note">Loading music...</li>';
+  liveList.innerHTML = '<li class="loading-note">Loading shows...</li>';
+  if (shopList) shopList.innerHTML = '<li class="loading-note">Loading shop...</li>';
+
+  try {
+    const supabase = window.getSupabaseClient();
+    const [relRes, showRes, shopRes] = await Promise.all([
+      supabase
+        .from("releases")
+        .select("*, tracks(*)")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false })
+        .order("track_order", { referencedTable: "tracks", ascending: true })
+        .order("created_at", { referencedTable: "tracks", ascending: true }),
+      supabase
+        .from("shows")
+        .select("*")
+        .order("show_date", { ascending: true })
+        .order("created_at", { ascending: true }),
+      supabase
+        .from("shop_items")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false }),
+    ]);
+
+    if (relRes.error) {
+      console.warn("Deportivo: gagal memuat rilisan dari Supabase", relRes.error);
+      renderReleases(FALLBACK_RELEASES);
+    } else {
+      renderReleases(relRes.data || []);
+    }
+
+    if (showRes.error) {
+      console.warn("Deportivo: gagal memuat jadwal dari Supabase", showRes.error);
+      renderShows(FALLBACK_SHOWS);
+    } else {
+      renderShows(showRes.data || []);
+    }
+
+    if (shopRes.error) {
+      console.warn("Deportivo: gagal memuat shop dari Supabase", shopRes.error);
+      renderShop([]);
+    } else {
+      renderShop(shopRes.data || []);
+    }
+  } catch (err) {
+    console.warn("Deportivo: koneksi Supabase gagal, memakai data cadangan", err);
+    renderReleases(FALLBACK_RELEASES);
+    renderShows(FALLBACK_SHOWS);
+    renderShop([]);
+  }
+}
+
+loadSiteData();
 
 // ---- Header: solid setelah discroll ----
 const onScroll = () => document.body.classList.toggle("scrolled", window.scrollY > 40);
